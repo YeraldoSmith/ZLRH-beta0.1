@@ -17,6 +17,7 @@ Copyright © 2026 **Yeraldo Smith**（GitHub：YeraldoSmith · Hugging Face：Ye
 - **模型商店**：`zlrh search` 与向导里像应用商店一样搜索、分类、排序、看详情、判断本机内存放不放得下、一键下载；
 - **生图 / 生成视频**：`zlrh image` / `zlrh video`（SD-Turbo、SDXL、SSD-1B、FLUX、Wan2.1 等），针对 Mac 小内存自动优化；
 - **直接和 LM Studio 里的 GGUF / MLX 模型对话**，或把它们接入本地 API 网关；
+- **0.7.1**：后台模型服务增加看门狗，关闭终端窗口或 `zlrh` 意外退出时 1 秒内自动结束；
 - **0.7.2**：商店里选中模型后可以**选择下载格式**（原始权重 / MLX / GGUF …，并说明每种能做什么——消融、融合、训练要选原始权重）；
   斗兽场**一键备战**（按内存挑 2 个以上模型、下载后直接开打）；本机模型服务加随机访问密钥；
 - **0.7.3**：斗兽场**上帝视角**（实时看到每个模型的思考、策略、命令与结果，每轮局势面板，赛后复盘）；
@@ -43,7 +44,8 @@ zlrh update
 
 ## 从 0.5（beta0.1）升级（只需手动这一次）
 
-> 请**逐行**复制执行。Mac 的终端（zsh）默认不认行尾的 `#` 注释，所以这里的命令都不带注释。
+> 以下命令适用于 **MacBook Air / Pro（M1~M4，Apple Silicon）**，请**逐行**复制执行（Mac 终端 zsh 默认不认行尾 `#` 注释，所以命令不带注释）。
+> Intel Mac、Linux 和 Windows 用户请见 [`INSTALL.md`](INSTALL.md) 中的对应安装包名与校验命令。
 
 ```bash
 cd ~/zlrh-beta
@@ -91,6 +93,8 @@ zlrh
 所有命令与参数见安装包里的 `MANUAL.md`。
 
 ## 卸载
+
+以下以 Apple Silicon Mac 且保留了解压目录为例；其他平台请换用对应安装包里的 `uninstall.sh`（或 Windows 的 `uninstall.ps1`）：
 
 ```bash
 sh ~/zlrh-beta/releases/0.7.3-beta0.3/zlrh-0.7.3-beta0.3-macos-arm64/uninstall.sh
