@@ -46,9 +46,11 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 
 ### 2. 解压并安装
 
+下面以 `0.7.3-beta0.3` 为例（显式指定版本号，避免 `~/Downloads` 里同时有旧版安装包时通配符展开失败）：
+
 ```bash
-tar -xzf zlrh-*-macos-arm64.tar.gz
-cd zlrh-*-macos-arm64
+tar -xzf zlrh-0.7.3-beta0.3-macos-arm64.tar.gz
+cd zlrh-0.7.3-beta0.3-macos-arm64
 sh install.sh
 ```
 
@@ -72,14 +74,28 @@ zlrh doctor
 ### 4. 安装训练环境（MLX，只需一次）
 
 zlrh 用 Python 环境里的 MLX 在 M 芯片上训练和推理。推荐先装 **uv**（它会自动准备合适版本的 Python，不污染系统）。
-下面第一行适用于已安装 Homebrew 的情况；没有 Homebrew 就改用第二行的官方安装脚本（两行二选一）。
-`zlrh env setup` 会自动选择 MLX 后端并创建 `~/.zlrh/venv`；国内网络慢就用最后一行（带清华 PyPI 镜像）代替它：
+
+已安装 Homebrew 时：
 
 ```bash
 brew install uv
-curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
+没有 Homebrew 时改用官方安装脚本（与上面二选一）：
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+然后运行 `zlrh env setup`，它会自动选择 MLX 后端并创建 `~/.zlrh/venv`：
+
+```bash
 zlrh env setup
+```
+
+国内网络慢时改用清华 PyPI 镜像（代替上一条命令）：
+
+```bash
 zlrh env setup --pip-index https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
@@ -127,13 +143,15 @@ zlrh image sd-turbo -p "a cat astronaut on the moon" --open
 
 ```bash
 zlrh arena check
-zlrh arena capture -a bot:attack -l C1
+zlrh arena capture -a bot:attack -l C1 --no-rank
 zlrh arena trick -a bot:social -d local:models/Qwen2.5-0.5B-Instruct -s T1
 
 export DEEPSEEK_API_KEY=sk-...
 zlrh distill --teacher deepseek/deepseek-chat --student models/Qwen2.5-0.5B-Instruct \
   --skills code:0.6,math:0.4 -n 200 --fit
 ```
+
+> 注：在 v0.7.3 中，`bot:attack` 抢旗陪练仅执行固定命令序列演示流程（不会读取命令输出进一步提权或读旗，得分通常为 `0.0`），试跑时加 `--no-rank` 可避免写入排行榜。
 
 或者直接运行 `zlrh`，进入中文交互向导，一路选择即可。
 
@@ -150,22 +168,41 @@ zlrh distill --teacher deepseek/deepseek-chat --student models/Qwen2.5-0.5B-Inst
 
 ## 二、Intel Mac / Linux
 
-步骤与上面相同，只是下载对应的安装包；Linux 上训练后端是 PyTorch：
+步骤与上面相同，只是换用对应平台的安装包（Linux 上训练后端是 PyTorch）：
+
+Intel Mac（校验并安装）：
 
 ```bash
-tar -xzf zlrh-*-linux-x86_64.tar.gz && cd zlrh-*-linux-x86_64 && sh install.sh
+shasum -a 256 -c SHA256SUMS --ignore-missing
+tar -xzf zlrh-0.7.3-beta0.3-macos-x86_64.tar.gz
+cd zlrh-0.7.3-beta0.3-macos-x86_64
+sh install.sh
+zlrh env setup
+```
+
+Linux x86_64（校验并安装）：
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf zlrh-0.7.3-beta0.3-linux-x86_64.tar.gz
+cd zlrh-0.7.3-beta0.3-linux-x86_64
+sh install.sh
 zlrh env setup
 ```
 
 ## 三、Windows 10 / 11
 
-1. 解压 `zlrh-<版本>-windows-x86_64.zip`；
-2. 在解压出的文件夹里右键 → **在终端中打开**，执行：
+1. 校验安装包哈希（把输出与 `SHA256SUMS` 中 `zlrh-0.7.3-beta0.3-windows-x86_64.zip` 对应的值核对一致）：
+   ```powershell
+   Get-FileHash -Algorithm SHA256 .\zlrh-0.7.3-beta0.3-windows-x86_64.zip
+   ```
+2. 解压 `zlrh-0.7.3-beta0.3-windows-x86_64.zip`；
+3. 在解压出的文件夹里右键 → **在终端中打开**，执行：
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1
    ```
-3. 新开一个终端，运行 `zlrh --version`，再运行 `zlrh` 并同意用户协议；
-4. 训练环境：先安装 uv（`winget install astral-sh.uv`）或 Python 3.11，然后 `zlrh env setup`。
+4. 新开一个终端，运行 `zlrh --version`，再运行 `zlrh` 并同意用户协议；
+5. 训练环境：先安装 uv（`winget install astral-sh.uv`）或 Python 3.11，然后 `zlrh env setup`。
 
 > Windows 可能提示“Windows 已保护你的电脑”：点 **更多信息 → 仍要运行**（Beta 版没有代码签名）。
 
@@ -181,7 +218,7 @@ zlrh update
 
 只想看看有没有新版本：`zlrh update --check`。程序每天也会在后台检查一次，有新版本时提示。
 
-**从 0.5（beta0.1）升级**：0.5 还没有自动更新功能，需要手动装一次新版（之后就能用 `zlrh update` 了）：
+**从 0.5（beta0.1）升级**：0.5 还没有自动更新功能，需要手动装一次新版（之后就能用 `zlrh update` 了）。以下命令以 **MacBook Air / Pro（M1~M4）** 为例；Intel Mac、Linux、Windows 用户请把校验命令和安装包名替换为上文「二」「三」中的对应内容：
 
 ```bash
 cd ~/zlrh-beta

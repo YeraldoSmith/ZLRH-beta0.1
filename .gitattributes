@@ -3,3 +3,5 @@
 SHA256SUMS text eol=lf
 latest.json text eol=lf
 latest.json.sig text eol=lf
+*.md text eol=lf
+*.py text eol=lf
